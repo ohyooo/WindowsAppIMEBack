@@ -1,0 +1,45 @@
+name: Build APKs
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        variant: [modern, legacy]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6
+        with:
+          distribution: temurin
+          java-version-file: .java-version
+      - name: Install pinned build tools
+        run: tools/setup-ci.sh
+      - name: Build, test and sign with a temporary CI key
+        env:
+          VARIANT: ${{ matrix.variant }}
+        run: |
+          umask 077
+          work=$(mktemp -d "$RUNNER_TEMP/waimeback-ci.XXXXXX")
+          trap 'rm -rf -- "$work"' EXIT
+          openssl rand -hex 32 > "$work/password"
+          keytool -genkeypair -storetype PKCS12 -keystore "$work/ci.p12" \
+            -alias ci -storepass:file "$work/password" -keyalg RSA -keysize 2048 \
+            -validity 3650 -dname 'CN=WindowsAppIMEBack CI only'
+          APK_KEYSTORE="$work/ci.p12" APK_KEY_ALIAS=ci APK_KS_PASS_FILE="$work/password" \
+            ./build.sh "$VARIANT"
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
+        with:
+          name: WindowsAppIMEBack-${{ matrix.variant }}-ci
+          path: build/release/*-${{ matrix.variant }}.apk
+          if-no-files-found: error
