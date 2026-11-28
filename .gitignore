@@ -1,0 +1,9 @@
+/build/
+*.apk
+*.aab
+*.aar
+*.jar
+*.dex
+*.jks
+*.keystore
+__pycache__/
