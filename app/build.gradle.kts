@@ -5,19 +5,13 @@ plugins {
     alias(libs.plugins.android.application)
 }
 
-val javaLevel = providers.fileContents(rootProject.layout.projectDirectory.file(".java-version"))
-    .asText.map { it.trim().toInt() }.get()
-check(JavaVersion.current() == JavaVersion.toVersion(javaLevel)) {
-    "Run Gradle using JDK $javaLevel (set JAVA_HOME or the Gradle JDK in Android Studio)."
-}
-
 java {
-    toolchain.languageVersion.set(JavaLanguageVersion.of(javaLevel))
+    toolchain.languageVersion.set(JavaLanguageVersion.of(25))
 }
 
 kotlin {
     compilerOptions {
-        jvmTarget.set(JvmTarget.fromTarget(javaLevel.toString()))
+        jvmTarget.set(JvmTarget.JVM_25)
     }
 }
 
@@ -39,8 +33,8 @@ android {
     }
 
     compileOptions {
-        sourceCompatibility = JavaVersion.toVersion(javaLevel)
-        targetCompatibility = JavaVersion.toVersion(javaLevel)
+        sourceCompatibility = JavaVersion.VERSION_25
+        targetCompatibility = JavaVersion.VERSION_25
     }
 
     flavorDimensions += "hookApi"
