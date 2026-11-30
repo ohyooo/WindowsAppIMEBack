@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode sendet Text nach der Bestätigung in der lokalen Eingabemethode. Scancode sendet nur Tastaturereignisse. Nach dem Wechsel erneut verbinden.</string>
+</resources>

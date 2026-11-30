@@ -17,6 +17,15 @@ dependencyResolutionManagement {
             }
         }
         mavenCentral()
+        exclusiveContent {
+            forRepository {
+                maven {
+                    name = "Xposed"
+                    url = uri("https://api.xposed.info/")
+                }
+            }
+            filter { includeVersion("de.robv.android.xposed", "api", "82") }
+        }
     }
 }
 

@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode skickar text när den har bekräftats med den lokala inmatningsmetoden. Scancode skickar bara tangentbordshändelser. Anslut igen efter byte.</string>
+</resources>

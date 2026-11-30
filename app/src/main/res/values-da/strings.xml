@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode sender teksten, når du har bekræftet den i den lokale indtastningsmetode. Scancode sender kun tastaturhændelser. Opret forbindelse igen efter skift.</string>
+</resources>

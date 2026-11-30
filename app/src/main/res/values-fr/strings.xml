@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode envoie le texte après validation dans la méthode de saisie locale. Scancode envoie uniquement les événements clavier. Reconnectez-vous après le changement.</string>
+</resources>

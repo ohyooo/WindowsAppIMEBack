@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode lähettää tekstin, kun vahvistat sen paikallisessa syöttötavassa. Scancode lähettää vain näppäimistötapahtumia. Muodosta yhteys uudelleen vaihdon jälkeen.</string>
+</resources>

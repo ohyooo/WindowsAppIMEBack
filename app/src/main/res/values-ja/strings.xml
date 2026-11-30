@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode は端末の IME で確定した文字を送信します。Scancode はキーイベントのみを送信します。切り替え後は再接続してください。</string>
+</resources>

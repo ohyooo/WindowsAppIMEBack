@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode sends text after you confirm it in the local input method. Scancode sends keyboard events only. Reconnect after switching.</string>
+</resources>

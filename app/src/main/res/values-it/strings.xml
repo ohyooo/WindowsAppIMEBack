@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode invia il testo dopo la conferma nel metodo di immissione locale. Scancode invia solo eventi della tastiera. Riconnettiti dopo la modifica.</string>
+</resources>

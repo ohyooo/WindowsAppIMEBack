@@ -31,8 +31,6 @@ Android 版 Windows App 把远程输入框标记为密码框，本机输入法�
 
 ## 构建
 
-使用 JDK 25、Android SDK 37.2 和 Build Tools 37.0.0。根据所选版本，将 API 102 的 `classes.jar`（`LIBXPOSED_API_JAR`）或 Xposed API 82 的 JAR（`XPOSED_API_JAR`）提供给编译环境。运行 `./gradlew :app:assembleModernRelease` 或 `./gradlew :app:assembleLegacyRelease`，APK 位于 `app/build/outputs/apk/`。未签名 APK 不能直接安装；签名后的文件从 Releases 下载。
+使用 JDK 25、Android SDK 37.2 和 Build Tools 37.0.0。直接运行 `./gradlew :app:assembleModernDebug :app:assembleLegacyDebug`，APK 在 `app/build/outputs/apk/`。
 
-## GitHub Actions
-
-Push 会编译两种 APK 并上传到 Artifacts。发版时，在主分支手动运行 **Build and release APKs**；默认只验签，打开 `publish` 才发布 Release。
+Push 自动构建两个 debug APK 并上传 Artifacts。在 `main` 手动运行 **Build and release APKs** 可以验签；打开 `publish` 才创建 Release。

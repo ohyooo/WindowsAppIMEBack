@@ -1,6 +1,4 @@
 import com.android.build.api.variant.HostTestBuilder
-import javax.inject.Inject
-import org.gradle.process.ExecOperations
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -51,9 +49,6 @@ android {
         create("legacy") { dimension = "hookApi" }
     }
 
-    sourceSets.named("test") {
-        kotlin.directories.add("src/test/stubs/kotlin")
-    }
     dependenciesInfo {
         includeInApk = false
         includeInBundle = false
@@ -67,59 +62,14 @@ android {
     }
 }
 
-abstract class GenerateLocales : DefaultTask() {
-    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val generator: RegularFileProperty
-
-    @get:InputFile @get:PathSensitive(PathSensitivity.RELATIVE)
-    abstract val catalog: RegularFileProperty
-
-    @get:OutputDirectory
-    abstract val kotlinOutput: DirectoryProperty
-
-    @get:OutputDirectory
-    abstract val resourceOutput: DirectoryProperty
-
-    @get:Inject
-    abstract val execOperations: ExecOperations
-
-    @TaskAction
-    fun generate() {
-        execOperations.exec {
-            commandLine(
-                "python3", generator.get().asFile,
-                "--catalog", catalog.get().asFile,
-                "--kotlin-output", kotlinOutput.get().asFile,
-                "--resource-output", resourceOutput.get().asFile,
-            )
-        }
-    }
-}
-
 androidComponents {
     beforeVariants(selector().withBuildType("release")) { variant ->
         variant.hostTests.getValue(HostTestBuilder.UNIT_TEST_TYPE).enable = true
     }
-
-    onVariants { variant ->
-        val taskName = "generate" + variant.name.replaceFirstChar(Char::uppercaseChar) + "Locales"
-        val generateLocales = tasks.register<GenerateLocales>(taskName) {
-            generator.set(rootProject.layout.projectDirectory.file("tools/locales.py"))
-            catalog.set(rootProject.layout.projectDirectory.file("i18n/windows-app.tsv"))
-        }
-        requireNotNull(variant.sources.kotlin)
-            .addGeneratedSourceDirectory(generateLocales, GenerateLocales::kotlinOutput)
-        requireNotNull(variant.sources.res)
-            .addGeneratedSourceDirectory(generateLocales, GenerateLocales::resourceOutput)
-    }
 }
 
 dependencies {
-    // Neither API belongs in an APK. tools/setup-ci.sh preserves their pinned,
-    // checksummed download and gives each flavor only its own API.
-    add("modernCompileOnly", files(providers.environmentVariable("LIBXPOSED_API_JAR")
-        .orElse(rootProject.layout.projectDirectory.file("build/hook-api/libxposed.jar").asFile.path)))
-    add("legacyCompileOnly", files(providers.environmentVariable("XPOSED_API_JAR")
-        .orElse(rootProject.layout.projectDirectory.file("build/hook-api/xposed.jar").asFile.path)))
+    add("modernCompileOnly", libs.modern.hook.api)
+    add("legacyCompileOnly", libs.legacy.hook.api)
     testImplementation(libs.junit)
 }

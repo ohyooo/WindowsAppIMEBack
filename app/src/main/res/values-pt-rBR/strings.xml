@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">O modo Unicode envia o texto depois de confirmado no método de entrada local. Scancode envia apenas eventos de teclado. Reconecte-se após a mudança.</string>
+</resources>

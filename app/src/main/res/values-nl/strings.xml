@@ -1,0 +1,3 @@
+<resources>
+    <string name="module_description">Unicode verstuurt tekst nadat u die in de lokale invoermethode hebt bevestigd. Scancode verstuurt alleen toetsenbordgebeurtenissen. Maak na het wisselen opnieuw verbinding.</string>
+</resources>

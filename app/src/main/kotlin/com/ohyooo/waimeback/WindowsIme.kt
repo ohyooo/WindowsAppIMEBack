@@ -58,8 +58,6 @@ internal object WindowsIme {
             InputConnection::class.java.isAssignableFrom(createConnection.returnType)) { "Unexpected editor" }
 
         val prefs = context.getSharedPreferences(Rules.PREFERENCES, Context.MODE_PRIVATE)
-        val labels = labels(context.resources)
-        check(labels.size == 4) { "Unexpected input setting resources" }
         val hooks = mutableListOf<() -> Unit>()
         try {
             hooks += api.before(watch) { receiver, _ -> bridge.mutedWatcher.get() === receiver }
@@ -87,19 +85,38 @@ internal object WindowsIme {
                     EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING
                 wrapped
             }
-            hooks += api.after(Resources::class.java.getMethod("getText", Int::class.java)) { receiver, args, result ->
-                val id = args[0] as Int
-                val key = labels[id] ?: return@after result
-                val resources = receiver as Resources
-                if (resources.getResourcePackageName(id) != Rules.PACKAGE) return@after result
-                val locales = resources.configuration.locales
-                Strings.replacement(key, List(locales.size()) { locales[it] }) ?: result
-            }
         } catch (failure: Throwable) {
             if (failure is RuntimeException || failure is ReflectiveOperationException || failure is LinkageError) {
                 hooks.forEach { it() }
             }
             throw failure
+        }
+        installLabels(context, api)
+    }
+
+    private fun installLabels(context: Context, api: Hooks) {
+        // Settings labels are optional; a missing resource must not disable the input fix.
+        try {
+            val labels = labels(context.resources)
+            if (labels.isEmpty()) return
+            api.after(Resources::class.java.getMethod("getText", Int::class.java)) { receiver, args, result ->
+                val id = args.firstOrNull() as? Int ?: return@after result
+                val key = labels[id] ?: return@after result
+                val owner = receiver as? Resources ?: return@after result
+                try {
+                    if (owner.getResourcePackageName(id) != Rules.PACKAGE) return@after result
+                    val locales = owner.configuration.locales
+                    Strings.replacement(key, List(locales.size()) { locales[it] }) ?: result
+                } catch (_: RuntimeException) {
+                    result
+                } catch (_: LinkageError) {
+                    result
+                }
+            }
+        } catch (_: Exception) {
+            // Keep the original labels.
+        } catch (_: LinkageError) {
+            // Keep the original labels.
         }
     }
 
@@ -126,7 +143,7 @@ internal object WindowsIme {
     ) {
         val mutedWatcher = ThreadLocal<Any>()
 
-        fun watcher(view: EditText): Any? = reflectionOrNull {
+        fun watcher(view: Any): Any? = reflectionOrNull {
             val listener = editorListener.get(view)
             if (handlerWatcher.declaringClass.isInstance(listener)) handlerWatcher.get(listener) else null
         }
@@ -142,10 +159,15 @@ internal object WindowsIme {
             }
         }
 
-        fun commit(view: EditText, text: CharSequence?, delegate: () -> Boolean, enter: () -> Boolean): Boolean {
-            val watcher = watcher(view) ?: return false
+        fun commit(view: EditText, text: CharSequence?, delegate: () -> Boolean, enter: () -> Boolean): Boolean =
+            commit(watcher(view), text, delegate, enter) { clear(view) }
+
+        internal fun commit(
+            watcher: Any?, text: CharSequence?, delegate: () -> Boolean, enter: () -> Boolean, clear: () -> Boolean,
+        ): Boolean {
+            if (watcher == null) return false
             if (Rules.isEnter(text)) {
-                locally(watcher) { clear(view) }
+                locally(watcher, clear)
                 return enter() // Keep native Enter behavior.
             }
             if (text.isNullOrEmpty()) return locally(watcher, delegate)
@@ -160,7 +182,7 @@ internal object WindowsIme {
                     true
                 } ?: false
             } finally {
-                locally(watcher) { clear(view) }
+                locally(watcher, clear)
             }
         }
 
