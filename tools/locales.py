@@ -10,10 +10,13 @@ import subprocess
 
 root = pathlib.Path(__file__).resolve().parents[1]
 parser = argparse.ArgumentParser()
+parser.add_argument('--catalog', type=pathlib.Path, default=root / 'i18n/windows-app.tsv')
+parser.add_argument('--kotlin-output', type=pathlib.Path, default=root / 'build/generated')
+parser.add_argument('--resource-output', type=pathlib.Path, default=root / 'build/generated-res')
 parser.add_argument('--apk', type=pathlib.Path)
 parser.add_argument('--aapt2', default='aapt2')
 args = parser.parse_args()
-with (root / 'i18n/windows-app.tsv').open(encoding='utf-8', newline='') as f:
+with args.catalog.open(encoding='utf-8', newline='') as f:
     rows = dict((tag, (title, summary)) for tag, title, summary in csv.reader(f, delimiter='\t'))
 assert len(rows) == 17 and 'en' in rows
 if args.apk:
@@ -36,7 +39,7 @@ if args.apk:
     assert len(found) == 2 and all(x == set(rows) for x in found.values()), found
     print('Exact match to Windows App settings:', ', '.join(sorted(rows)))
 
-path = root / 'build/generated/com/ohyooo/waimeback'
+path = args.kotlin_output / 'com/ohyooo/waimeback'
 path.mkdir(parents=True, exist_ok=True)
 def kotlin_string(value):
     return json.dumps(value, ensure_ascii=False).replace('$', r'\$')
@@ -51,10 +54,9 @@ internal object LocaleCatalog {
     )
 }
 ''' % elements, encoding='utf-8')
-resources = root / 'build/generated-res'
 for tag, (_, summary) in rows.items():
     qual = 'values' if tag == 'en' else 'values-' + tag.replace('-', '-r')
-    dest = resources / qual
+    dest = args.resource_output / qual
     dest.mkdir(parents=True, exist_ok=True)
     literal = html.escape(summary.replace("'", "\\'"), quote=False)
     (dest / 'module.xml').write_text(

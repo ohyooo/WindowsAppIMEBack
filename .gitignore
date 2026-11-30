@@ -8,3 +8,9 @@
 *.keystore
 __pycache__/
 /dist/
+/app/build/
+/.gradle/
+/local.properties
+/.idea/
+*.p12
+!/gradle/wrapper/gradle-wrapper.jar

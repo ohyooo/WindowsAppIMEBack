@@ -1,0 +1,14 @@
+[versions]
+agp = "9.5.3"
+junit = "4.13.2"
+compile-sdk = "37"
+compile-minor = "2"
+build-tools = "37.0.0"
+min-sdk = "29"
+target-sdk = "36"
+
+[libraries]
+junit = { module = "junit:junit", version.ref = "junit" }
+
+[plugins]
+android-application = { id = "com.android.application", version.ref = "agp" }
